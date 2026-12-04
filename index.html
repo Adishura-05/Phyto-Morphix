@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phyto Morphix — Plant Anatomy in 3D</title>
+<meta name="description" content="Phyto Morphix: interactive 3D anatomy of dicot and monocot stems, leaves and roots.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8fbf6a" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="5.6" r="1.3"/><circle cx="17.5" cy="15.2" r="1.3"/><circle cx="6.5" cy="15.2" r="1.3"/></svg></div>
+    <div><h1>Phyto Morphix</h1><p>Architecture of the plant body</p></div>
+  </div>
+  <button class="cbtn" id="cbtn" aria-label="Credits" title="Credits">©</button>
+  <div class="gsw" id="gsw" role="switch" aria-checked="false" tabindex="0" aria-label="Dicot or Monocot"><div class="gtrack"><div class="gthumb"></div><span class="gic s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c-1-3.5-4-5-7.5-4.5C5 11 8 12.5 12 12z"/><path d="M12 12c1-3.5 4-5 7.5-4.5C19 11 16 12.5 12 12z"/></svg></span><span class="gic r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21C12 13 11 7 9 3"/><path d="M12 21c0-6 2-10 6-13"/><path d="M12 21c-1-4-3-7-7-9"/></svg></span></div><div class="gtxt"><span class="s">Dicot</span><span class="r">Monocot</span></div></div>
+</header>
+<main>
+  <section class="card model">
+    <div class="chead"><h2 id="mt">Dicot Stem</h2><span class="sub" id="ms">3D cutaway</span>
+      <div class="tools"><div class="chip vis" id="pv"><button data-p="stem" class="on">Stem</button><button data-p="leaf">Leaf</button><button data-p="root">Root</button><button data-p="tip">Tip</button></div>
+        <div class="msw" id="bl" role="switch" aria-checked="false" tabindex="0"><span class="lt">All labels</span><span class="mtr"></span></div>
+        <button class="tb" id="br" title="Auto-rotate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg><span class="tx">Rotate</span></button>
+        <button class="tb" id="bz" title="Reset view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg><span class="tx">Reset</span></button>
+      </div></div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas><svg id="lines"></svg><div id="mks"></div><div class="fchip" id="fchip"></div><div class="ldr" id="ldr"><canvas id="lcv" width="320" height="320"></canvas><div class="lt" id="lt">Preparing</div></div><div class="hint">Drag to rotate · Pinch or scroll to zoom · Tap a bubble · Hold to focus</div></div>
+  </section>
+  <div class="col">
+  <section class="card det" id="det" aria-live="polite"><div class="dh"><span class="dn" id="dn">1</span><div class="dtt"><h3 id="dt"></h3><p id="dr"></p></div><button class="dx" id="dx" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="db" id="db"></div></section>
+  <section class="card info">
+    <div class="chead"><h2 id="it">Tissues</h2><div class="tabs"><button class="tab on" data-t="tis">Tissues</button><button class="tab" data-t="cmp">Compare</button></div></div>
+    <div class="body" id="ib"></div>
+  </section>
+</div>
+</main>
+<div class="cr" id="cr" role="dialog" aria-modal="true" aria-labelledby="crt" hidden>
+  <div class="crb" id="crb"></div>
+  <div class="crc">
+    <div class="crh"><h3 id="crt">Credits</h3><button class="dx" id="crx" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="crs">
+      <table class="ct"><thead><tr><th>Contributor</th><th>Role</th></tr></thead><tbody>
+        <tr><td><b>Aditya Sai Prasad</b><span>M.Sc Agri Entomology (ASRB NET)</span></td><td>Concept and Science</td></tr>
+        <tr><td><b>Monocot Stem &amp; Root</b><span>Dicot root section also</span></td><td>Recreated with reference from other models</td></tr>
+      </tbody></table>
+      <p class="cl">3D models</p>
+      <ul class="cm">
+        <li>© <a href="https://sketchfab.com/3d-models/dicot-stem-fe8ef6fb9202430e8e51150cd362b5e0" target="_blank" rel="noopener">"dicot-stem"</a> by swhylina1 <em>CC BY 4.0</em></li>
+        <li>© <a href="https://sketchfab.com/3d-models/dicot-leaf-39a6f02f8c12405ab3ca92772c784d1f" target="_blank" rel="noopener">"Dicot-leaf"</a> by swhylina1 <em>CC BY 4.0</em></li>
+        <li>© <a href="https://sketchfab.com/3d-models/monocot-leaf-4d9b872f9e6a4ef2ac7972e24cffcc92" target="_blank" rel="noopener">"Monocot-leaf"</a> by swhylina1 <em>CC BY 4.0</em></li>
+        <li>© <a href="https://sketchfab.com/3d-models/root-structure-c294d45510664ae790fba5767d03d9d2" target="_blank" rel="noopener">"Root Structure"</a> by arloopa <em>CC BY 4.0</em></li>
+        <li>© <a href="https://sketchfab.com/3d-models/loader-2906a64007ac4b24a2bf2cad014fd276" target="_blank" rel="noopener">"Loader"</a> by tamminen <em>CC BY 4.0</em></li>
+      </ul>
+      <p class="cl">Reference only</p>
+      <ul class="cm">
+        <li><a href="https://sketchfab.com/3d-models/internal-root-structure-ab72ac8a4c584a8baa35b6dc90bc361f" target="_blank" rel="noopener">"Internal Root Structure"</a> by arloopa <em>CC BY 4.0</em></li>
+        <li><a href="https://sketchfab.com/3d-models/monocot-stem-72557ed4ff5442e7958ae25463271c47" target="_blank" rel="noopener">"Monocot stem"</a> and <a href="https://sketchfab.com/3d-models/monocot-root-ee7728aa78584fb5bd3bd1433d5572e9" target="_blank" rel="noopener">"monocot-root"</a> by swhylina1</li>
+      </ul>
+      <p class="cf">Phyto Morphix · Architecture of the plant body</p>
+    </div>
+  </div>
+</div>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/data/models.js"></script>
+<script src="js/models/cellkit.js"></script>
+<script src="js/models/dicot-root.js"></script>
+<script src="js/models/monocot-stem.js"></script>
+<script src="js/models/monocot-root.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
