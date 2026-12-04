@@ -6,7 +6,7 @@
 
 <p align="center"><i>Architecture of the plant body</i></p>
 
-<p align="center"><b><a href="https://phyto-morphix.stark-kodex.workers.dev">Launch Phyto Morphix</a></b></p>
+<p align="center"><b><a href="https://phyto-morphix.stark-kodex.workers.dev">Launch the Simulator</a></b></p>
 
 <p align="center">
   <a href="#about">About</a> ·
@@ -34,7 +34,7 @@ Phyto Morphix is an interactive plant anatomy explorer for biology classrooms. E
 
 It runs in any modern browser on phones, tablets, laptops and classroom smart panels, or offline from a single HTML file.
 
-Phyto Morphix succeeds Cambitronix Mark I (monocot stem and root) and Cambitronix Mark II (dicot stem and root) which are now merged and rebuilt in three JS. 
+Phyto Morphix succeeds Cambitronix Mark I (monocot stem and root) and Mark II (dicot stem and root), which have been merged and retired; the combined app is rebuilt in 3D and extended to leaves.
 
 ## Screenshots
 
@@ -87,7 +87,7 @@ Phyto Morphix succeeds Cambitronix Mark I (monocot stem and root) and Cambitroni
 
 ## Offline Use
 
-The app needs no internet: fonts, three.js and every 3D model ship with it. Copy the whole folder (`index.html` with `css/` and `js/`) to a phone, a laptop or a USB stick and open `index.html` in any browser.
+The app needs no internet: fonts, three.js and every 3D model ship with it. For a single file, copy `dist/Phyto-Morphix.html` to a phone, a laptop or a USB stick and open it in any browser; otherwise keep `index.html` together with `css/` and `js/`.
 
 ## Technology
 
@@ -102,8 +102,9 @@ HTML · CSS · JavaScript · WebGL · three.js · glTF · Canvas 2D · Cloudflar
 | `css/style.css` · `css/fonts.css` | Styles; IBM Plex Sans embedded for offline use |
 | `js/app.js` | Views, tissue data, labels, focus mode, Compare tables, loader, switching |
 | `js/models/` | `cellkit.js` (shared cell textures) and the generators for the dicot root, monocot stem and monocot root |
-| `js/data/models.js` | The five downloaded models, compressed and embedded |
-| `js/vendor/three.min.js` | three.js r170 with the glTF loader and meshopt decoder |
+| `js/data/models.js` · `js/data/loader.js` | The four downloaded models, compressed and embedded; the Lottie loading animation |
+| `js/vendor/three.min.js` · `js/vendor/lottie_light.min.js` | three.js r170 with the glTF loader and meshopt decoder; lottie-web light for the loading animation |
+| `dist/Phyto-Morphix.html` | The whole app merged into one file for offline sharing |
 | `assets/banner.png` · `assets/screenshots/` | Banner and screenshots |
 | `CHANGELOG.md` · `RELEASE_NOTES.md` | Release history and notes for the latest release |
 
@@ -127,9 +128,17 @@ HTML · CSS · JavaScript · WebGL · three.js · glTF · Canvas 2D · Cloudflar
 | Dicot leaf | [Dicot-leaf](https://sketchfab.com/3d-models/dicot-leaf-39a6f02f8c12405ab3ca92772c784d1f) | [swhylina1](https://sketchfab.com/swhylina1) | CC BY 4.0 |
 | Monocot leaf | [Monocot-leaf](https://skfb.ly/oGR7M) | [swhylina1](https://sketchfab.com/swhylina1) | CC BY 4.0 |
 | Dicot root tip | [Root Structure](https://skfb.ly/oSPps) | [arloopa](https://sketchfab.com/arloopa) | CC BY 4.0 |
-| Loading animation | [Loader](https://sketchfab.com/3d-models/loader-2906a64007ac4b24a2bf2cad014fd276) | [tamminen](https://sketchfab.com/tamminen) | CC BY 4.0 |
 
-The built-in text labels were removed from the stem, leaf and root-tip models and replaced with the app's own bubbles; all models were compressed for the browser and the loader was recoloured. The dicot root, monocot stem and monocot root were built in code, with [Internal Root Structure](https://skfb.ly/oSPrN) by arloopa and swhylina1's [Monocot stem](https://sketchfab.com/3d-models/monocot-stem-72557ed4ff5442e7958ae25463271c47) and [monocot-root](https://sketchfab.com/3d-models/monocot-root-ee7728aa78584fb5bd3bd1433d5572e9) used as visual references only. Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The built-in text labels were removed from the stem, leaf and root-tip models and replaced with the app's own bubbles; all models were compressed for the browser. The dicot root, monocot stem and monocot root were built in code, with [Internal Root Structure](https://skfb.ly/oSPrN) by arloopa and swhylina1's [Monocot stem](https://sketchfab.com/3d-models/monocot-stem-72557ed4ff5442e7958ae25463271c47) and [monocot-root](https://sketchfab.com/3d-models/monocot-root-ee7728aa78584fb5bd3bd1433d5572e9) used as visual references only. Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+</details>
+
+<details>
+<summary><b>Animation</b></summary>
+
+| Asset | Animation | Creator | Licence |
+|---|---|---|---|
+| Loading screen | Loading Bloob (2019) | [JuanMakes](https://lottiefiles.com/JuanMakes) | Lottie Simple License |
 
 </details>
 
@@ -140,6 +149,7 @@ The built-in text labels were removed from the stem, leaf and root-tip models an
 |---|---|
 | three.js r170 | MIT |
 | meshoptimizer decoder | MIT |
+| lottie-web | MIT |
 | IBM Plex Sans | SIL OFL 1.1 |
 
 </details>
@@ -148,6 +158,7 @@ The built-in text labels were removed from the stem, leaf and root-tip models an
 
 | Release | Title | Date |
 |---|---|---|
+| [RC II](CHANGELOG.md#rc-ii) | Deuteros | 4 Dec 2026 |
 | [RC I](CHANGELOG.md#rc-i) | Demeter | 3 Dec 2026 |
 
 ## License

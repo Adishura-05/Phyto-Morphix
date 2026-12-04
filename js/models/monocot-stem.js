@@ -23,33 +23,40 @@ function monoParts(){const L=MONO.L,W=(b,dx,dy)=>{const c=Math.cos(b.a),s=Math.s
  {k:"protoxylem",p:W(L.proto,-.34,0),c:"#e6c35a",n:"Protoxylem",r:"Endarch",loc:"One or two small vessels at the base of the V, facing the centre (endarch). Annular and spiral thickenings.",fn:["Conducts water while the stem elongates"]},
  {k:"cavity",p:W(L.cav,-.6,0),c:"#3d3214",n:"Water-containing Cavity",r:"Lysigenous",loc:"Space formed by breakdown of protoxylem and nearby parenchyma (protoxylem lacuna); remnants of annular rings may line it.",fn:["Holds water"]}
 ];}
-function monoBuild(){
+async function monoBuild(){
  CK.reseed(5);const {voronoi,cells,region}=CK;
  const T=THREE,rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(5),g=new T.Group(),{B}=MONO;
  const cv=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return[c,c.getContext("2d")]};
  const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
  const rgb=(c,k=1)=>`rgb(${c.map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(",")})`;
  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ await CK.Y();
  // ---- Voronoi (half-plane clipping with a spatial hash) ----
+ await CK.Y();
  // draw cells on colour + height canvases
  const sc=(f,a)=>[f*Math.cos(a),f*Math.sin(a)];
+ await CK.Y();
  // ================= cross-section =================
- const S=2048,[cX,x]=cv(S,S),[cHt,hX]=cv(S,S),C0=S/2,RP=S/2-2,P=f=>f*RP,TP=(f,a)=>[C0+P(f)*Math.cos(a),C0+P(f)*Math.sin(a)];
+ const S=CK.TEX,[cX,x]=cv(S,S),[cHt,hX]=cv(S,S),C0=S/2,RP=S/2-2,P=f=>f*RP,TP=(f,a)=>[C0+P(f)*Math.cos(a),C0+P(f)*Math.sin(a)];
  const GROUND=hx("#6fb24a"),GROUNDC=hx("#9ccd70"),WALL="#4a6e30",SCL=hx("#e3a6b3"),PHL=hx("#9fb1b8"),XYL=hx("#d8ad3c");
  const circ=f=>C=>{C.beginPath();C.arc(C0,C0,P(f),0,7)};
+ await CK.Y();
  // ground parenchyma: cells larger towards centre
  {const pts=[];for(let f=.03;f<.92;){const sp=.034+.03*(1-f);const n=Math.max(6,Math.round(2*Math.PI*f/sp)),o=rnd()*7;for(let i=0;i<n;i++){const a=o+(i+(rnd()-.5)*.6)/n*2*Math.PI,ff=f+(rnd()-.5)*sp*.5;pts.push(TP(ff,a))}f+=sp*.87}
   pts.push([C0,C0]);const pol=voronoi(pts,P(.075));
   region(x,hX,circ(.92),WALL,"#d8d8d8",()=>cells(x,hX,pol,{wall:3.2,nuc:.25,dome:1,col:(cx,cy)=>{const f=Math.hypot(cx-C0,cy-C0)/RP;return mix(GROUNDC,GROUND,Math.min(1,f*1.2))}}));
   // intercellular spaces at some junctions
   x.fillStyle="rgba(70,92,40,.55)";pts.forEach((p,i)=>{if(i%3)return;const [q]=[pts[(i+1)%pts.length]];const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if(Math.hypot(mx-C0,my-C0)<P(.9)){x.beginPath();x.arc(mx+(rnd()-.5)*6,my+(rnd()-.5)*6,2.5+rnd()*2,0,7);x.fill()}})}
+ await CK.Y();
  // hypodermis: small thick-walled sclerenchyma
  {const pts=[];for(let f=.895;f<.965;f+=.014){const n=Math.round(2*Math.PI*f/.014),o=rnd()*7;for(let i=0;i<n;i++)pts.push(TP(f+(rnd()-.5)*.006,o+i/n*2*Math.PI))}
   const pol=voronoi(pts,P(.03));region(x,hX,C=>{C.beginPath();C.arc(C0,C0,P(.965),0,2*Math.PI);C.moveTo(C0+P(.9),C0);C.arc(C0,C0,P(.9),2*Math.PI,0,true)},"#b97a86","#eeeeee",()=>cells(x,hX,pol,{wall:4.5,lumen:"rgba(90,40,44,.85)",lr:.32,hi:.3,col:()=>SCL}))}
+ await CK.Y();
  // epidermis with cuticle
  {const pts=[],n=Math.round(2*Math.PI/.016);for(let i=0;i<n;i++)pts.push(TP(.982,i/n*2*Math.PI));const pol=voronoi(pts,P(.03));
   region(x,hX,C=>{C.beginPath();C.arc(C0,C0,P(1),0,2*Math.PI);C.moveTo(C0+P(.965),C0);C.arc(C0,C0,P(.965),2*Math.PI,0,true)},"#2f5d27","#dddddd",()=>cells(x,hX,pol,{wall:3,col:()=>hx("#6cc03e")}));
   x.strokeStyle="rgba(235,245,200,.9)";x.lineWidth=6;x.beginPath();x.arc(C0,C0,RP-3,0,7);x.stroke()}
+ await CK.Y();
  // vascular bundles
  function bundle(b){const [bx,by]=[C0+P(b.x),C0+P(b.y)],s=P(b.s),ca=Math.cos(b.a),sa=Math.sin(b.a),L=(u,v)=>[bx+(u*ca-v*sa)*s,by+(u*sa+v*ca)*s];
   const ell=(u,v,rx,ry)=>C=>{C.beginPath();C.ellipse(...L(u,v),rx*s,ry*s,b.a,0,7)};
@@ -75,9 +82,10 @@ function monoBuild(){
    const gc=x.createRadialGradient(0,0,0,0,0,.24*s);gc.addColorStop(0,"#1a150a");gc.addColorStop(1,"#3a3016");x.fillStyle=gc;x.fill();
    x.strokeStyle="#d6b34a";x.lineWidth=Math.max(1.5,s*.03);for(const [a0,a1] of[[.4,1.6],[3.4,4.6]]){x.beginPath();x.arc(0,0,.12*s,a0,a1);x.stroke()}x.restore();
    hX.fillStyle="#000";hX.beginPath();hX.ellipse(px,py,.17*s,.24*s,b.a,0,7);hX.fill()}}
- B.forEach(bundle);
+ for(let i=0;i<B.length;i++){bundle(B[i]);await CK.Y()}
  const tex=(c,srgb=true)=>{const t=new T.CanvasTexture(c);t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
  const tX=tex(cX),hXt=tex(cHt,false);
+ await CK.Y();
  // ================= longitudinal faces =================
  function longTex(phi){const LW=1024,LH=Math.round(LW*(MH-MH1)/MR),[c,l]=cv(LW,LH),[ch,lh]=cv(LW,LH),U=f=>f*LW;
   const stretched=(f0,f1,cw,ch2,o)=>{const pts=[];for(let y=-ch2;y<LH+ch2;y+=ch2*.85)for(let u=f0+cw/2;u<f1;u+=cw)pts.push([U(u+(rnd()-.5)*cw*.4),y+(rnd()-.5)*ch2*.5]);
@@ -104,6 +112,7 @@ function monoBuild(){
    if(Math.abs(d)>b.s*.3)vessel(.36,.22,"pit");else{vessel(.34,.12,"spiral");const X0=x0+w*.14,W=w*.15,cg=l.createLinearGradient(X0,0,X0+W,0);cg.addColorStop(0,"#3a3016");cg.addColorStop(.5,"#1a150a");cg.addColorStop(1,"#3a3016");l.fillStyle=cg;l.fillRect(X0,0,W,LH);lh.fillStyle="#000";lh.fillRect(X0,0,W,LH);
     l.strokeStyle="#d6b34a";l.lineWidth=2.5;for(let y=10;y<LH;y+=W*1.4){l.beginPath();l.moveTo(X0,y);l.lineTo(X0+W*.3,y);l.stroke();l.beginPath();l.moveTo(X0+W*.7,y+W*.7);l.lineTo(X0+W,y+W*.7);l.stroke()}}});
   return[tex(c),tex(ch,false)]}
+ await CK.Y();
  // ================= outer epidermis: long cells in rows, with stomata =================
  const [cE,e]=cv(1024,1024),[cEh,eh]=cv(1024,1024);e.fillStyle="#b4d98c";e.fillRect(0,0,1024,1024);eh.fillStyle="#141414";eh.fillRect(0,0,1024,1024);
  const EW=1024/24;for(let col=0;col<24;col++){let y=-rnd()*160;const st=col%6===3;while(y<1024+160){const h=st?70:120+rnd()*90,X0=col*EW;
@@ -112,23 +121,25 @@ function monoBuild(){
    if(st){const cx=X0+EW/2,cy=yy+h/2;e.fillStyle="#7fb85a";e.beginPath();e.ellipse(cx-EW*.16,cy,EW*.14,h*.36,0,0,7);e.ellipse(cx+EW*.16,cy,EW*.14,h*.36,0,0,7);e.fill();e.fillStyle="#1d3a17";e.fillRect(cx-1.5,cy-h*.22,3,h*.44)}}
   y+=h}}
  const tE=new T.CanvasTexture(cE),tEh=new T.CanvasTexture(cEh);[tE,tEh].forEach(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8});tE.colorSpace=T.SRGBColorSpace;
+ await CK.Y();
  // sheath fibres for raised bundles
  const [cF,fx]=cv(256,512);fx.fillStyle="#b97a86";fx.fillRect(0,0,256,512);for(let c=0;c<10;c++){let y=-rnd()*200;while(y<512){const h=120+rnd()*120;for(const yy of[y,y-512,y+512]){const gr=fx.createLinearGradient(c*25.6,0,c*25.6+25.6,0);gr.addColorStop(0,rgb(SCL,.82));gr.addColorStop(.4,rgb(mix(SCL,[255,235,230],.3)));gr.addColorStop(1,rgb(SCL,.8));fx.fillStyle=gr;fx.beginPath();fx.roundRect(c*25.6+1.5,yy+1.5,22.6,h-3,11);fx.fill()}y+=h}}
  const tF=new T.CanvasTexture(cF);tF.wrapS=tF.wrapT=T.RepeatWrapping;tF.colorSpace=T.SRGBColorSpace;
+ await CK.prep(cHt);await CK.prep(cEh);
  const mat=(map,bump)=>CK.mat(map,bump?bump.image:null);
  function mesh(pos,uv,idx,m){const G=new T.BufferGeometry();G.setAttribute("position",new T.Float32BufferAttribute(pos,3));G.setAttribute("uv",new T.Float32BufferAttribute(uv,2));G.setIndex(idx);G.computeVertexNormals();const o=new T.Mesh(G,m);g.add(o);return o}
  const mX=mat(tX,hXt,2.5);
  function disk(a0,a1,y,cx=0,cz=0,r=MR,m=mX){const n=96,pos=[cx,y,cz],uv=[.5+cx/MR*.5,.5+cz/MR*.5],idx=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,wr=(cx||cz)?1:CK.wob(a),px=cx+r*Math.cos(a),pz=cz+r*Math.sin(a);pos.push(cx+(px-cx)*wr,y,cz+(pz-cz)*wr);uv.push(.5+px/MR*.5,.5+pz/MR*.5);if(i)idx.push(0,i+1,i)}return mesh(pos,uv,idx,m)}
  const mE=mat(tE,tEh,2.4);function side(a0,a1,y0,y1){const o=new T.Mesh(CK.gSide(a0,a1,y0,y1,MR,.26,.3),CK.mat(tE,cEh,{disp:.0016}));g.add(o);return o}
  function plane(a){const [t,h]=longTex(a),o=new T.Mesh(CK.gPlane(a,MR,MH,MH1),CK.mat(t,h.image,{disp:.0024}));g.add(o);return o}
- [[MW,2*Math.PI,MH],[0,MW,MH1],[0,2*Math.PI,0]].forEach(([a0,a1,y])=>g.add(new T.Mesh(CK.gDisk(a0,a1,y,MR,y>0),CK.mat(tX,cHt,{disp:y>0?.0024:0}))));side(MW,2*Math.PI,MH1,MH);side(0,2*Math.PI,0,MH1);plane(0);plane(MW);
+ [[MW,2*Math.PI,MH],[0,MW,MH1],[0,2*Math.PI,0]].forEach(([a0,a1,y])=>g.add(new T.Mesh(CK.gDisk(a0,a1,y,MR,y>0),CK.mat(tX,cHt,{disp:y>0?.0024:0}))));side(MW,2*Math.PI,MH1,MH);side(0,2*Math.PI,0,MH1);plane(0);await CK.Y();plane(MW);
  const pm=CK.mat(tF,null);
  B.filter(b=>b.h>0).forEach(b=>{const r=MR*b.s*1.02,cx=MR*b.x,cz=MR*b.y,G=new T.CylinderGeometry(r,r,b.h,40,1,true);const uv=G.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2*Math.PI*r/.02,uv.getY(i)*b.h/.04);
   const o=new T.Mesh(G,pm);o.position.set(cx,MH+b.h/2,cz);o.scale.z=.86;o.rotation.y=-b.a;g.add(o);
   const top=disk(0,2*Math.PI,MH+b.h,cx,cz,r*.99),pa=top.geometry.attributes.position,c=Math.cos(b.a),s=Math.sin(b.a);
   for(let i=0;i<pa.count;i++){const dx=pa.getX(i)-cx,dz=pa.getZ(i)-cz,u=dx*c+dz*s,v=-dx*s+dz*c,v2=v*.86;pa.setX(i,cx+u*c-v2*s);pa.setZ(i,cz+u*s+v2*c)}
   const uva=top.geometry.attributes.uv;for(let i=0;i<pa.count;i++)uva.setXY(i,.5+pa.getX(i)/MR*.5,.5+pa.getZ(i)/MR*.5);pa.needsUpdate=uva.needsUpdate=true;top.geometry.computeVertexNormals()});
- {const cm=new T.MeshPhysicalMaterial({map:tE,color:0xeaf7d8,transparent:true,opacity:.82,roughness:.35,clearcoat:.6,side:T.DoubleSide});g.add(new T.Mesh(CK.gPeel(312*MDEG,350*MDEG,MH-.1,MR),cm))}
+ {const cm=new T.MeshStandardMaterial({map:tE,color:0xeaf7d8,transparent:true,opacity:.82,roughness:.35,side:T.DoubleSide});g.add(new T.Mesh(CK.gPeel(312*MDEG,350*MDEG,MH-.1,MR),cm))}
  g.updateMatrixWorld(true);const meshes=[];g.traverse(o=>o.isMesh&&meshes.push(o));
  const core=new T.Box3(new T.Vector3(-MR,0,-MR),new T.Vector3(MR,MH+.04,MR));
- return{o:g,box:core,ctr:core.getCenter(new T.Vector3()),rad:core.getSize(new T.Vector3()).length()/2*1.05,meshes}}
+ return{o:g,box:core,ctr:core.getCenter(new T.Vector3()),rad:core.getSize(new T.Vector3()).length()/2*1.05,meshes,ray:CK.proxy(MR,MH,MH1,MW)}}

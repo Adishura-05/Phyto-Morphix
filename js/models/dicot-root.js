@@ -16,14 +16,15 @@ function rootParts(){return[
  {k:"metaxylem",p:[0,RH+.05,0],c:"#d2a93a",n:"Metaxylem",r:"Large central vessels",loc:"Large, later-formed vessels towards the centre, where the arms meet; walls are reticulate or pitted. Shown tetrarch (four arms), common in gram and bean; dicot roots are usually diarch to tetrarch.",fn:["Main channel for water and minerals up to the stem","Lignified walls give strength"]},
  {k:"conjunctive",p:rpol(.24,157*DEG,RH),c:"#dfeccb",n:"Conjunctive Tissue",r:"Between xylem and phloem",loc:"Parenchyma filling the space between xylem and phloem; pith is small or absent.",fn:["Stores food","Cells just inside the phloem become the first vascular cambium in secondary growth"]}
 ];}
-function rootBuild(){
+async function rootBuild(){
  const T=THREE,rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(7);
  const g=new T.Group();
+ await CK.Y();
  // ---------- textures (realistic cells, shared kit) ----------
  CK.reseed(21);const {voronoi,cells,region,hx,rgb,mix,cv}=CK;
  const tex=(c,srgb=true)=>{const t=new T.CanvasTexture(c);t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
  const COR=hx("#6fb24a"),CORI=hx("#93c868"),EPI=hx("#6cc03e"),END=hx("#3f8a4f"),PAS=hx("#cfe8b0"),PER=hx("#ece2b8"),CONJ=hx("#d3e6b0"),PHL=hx("#9fb1b8"),XYL=hx("#d8ad3c");
- const S=2048,[cX,x]=cv(S,S),[cH,h]=cv(S,S),C0=S/2,RP=S/2-2,P=f=>f*RP,TP=(f,a)=>[C0+P(f)*Math.cos(a),C0+P(f)*Math.sin(a)];
+ const S=CK.TEX,[cX,x]=cv(S,S),[cH,h]=cv(S,S),C0=S/2,RP=S/2-2,P=f=>f*RP,TP=(f,a)=>[C0+P(f)*Math.cos(a),C0+P(f)*Math.sin(a)];
  const ann=(f0,f1)=>C=>{C.beginPath();C.arc(C0,C0,P(f1),0,2*Math.PI);C.moveTo(C0+P(f0),C0);C.arc(C0,C0,P(f0),2*Math.PI,0,true)};
  const ringPts=(f0,f1,sp,jit=.5)=>{const pts=[];for(let f=f0+sp/2;f<f1;f+=sp*.87){const n=Math.max(6,Math.round(2*Math.PI*f/sp)),o=rnd()*7;for(let i=0;i<n;i++)pts.push(TP(f+(rnd()-.5)*sp*jit*.6,o+(i+(rnd()-.5)*jit)/n*2*Math.PI))}return pts};
  const nearArm=a=>ARMS.some(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))<.075);
@@ -35,9 +36,11 @@ function rootBuild(){
   x.fillStyle="#7a4a1f";for(let i=0;i<n;i++){const a=i/n*2*Math.PI,[px,py]=TP(.485,a);x.beginPath();x.ellipse(px,py,P(.009),P(.004),a,0,7);x.fill()}}
  {const n=Math.round(2*Math.PI*.455/.022),pts=[];for(let i=0;i<n;i++)pts.push(TP(.455,i/n*2*Math.PI));region(x,h,ann(.44,.47),"#8a8258",0,()=>cells(x,h,voronoi(pts,P(.035)),{wall:2,col:()=>PER}))}
  {const pts=ringPts(.03,.44,.03);pts.push([C0,C0]);region(x,h,C=>{C.beginPath();C.arc(C0,C0,P(.44),0,7)},"#8d9c74",0,()=>cells(x,h,voronoi(pts,P(.06)),{wall:2.4,col:()=>CONJ,hi:.15}))}
+ await CK.Y();
  // phloem patches (sieve tubes + companion cells)
  ARMS.forEach(a0=>{const a=a0+Math.PI/4,[bx,by]=TP(.3,a),s=P(.075),pts=[];for(let i=0;i<46;i++){const t=rnd()*2*Math.PI,r=Math.sqrt(rnd());pts.push([bx+Math.cos(t)*r*s*.75,by+Math.sin(t)*r*s*.75])}
   region(x,h,C=>{C.beginPath();C.ellipse(bx,by,s*.75,s,a,0,7)},"#55666e",0,()=>cells(x,h,voronoi(pts,s*.5),{wall:1.6,col:(cx,cy,n)=>n%4?PHL:hx("#7d8f98")}))});
+ await CK.Y();
  // xylem arms: angular vessels, small protoxylem outside, large metaxylem inside
  const V=[[.39,.018],[.345,.023],[.295,.03],[.235,.039],[.165,.048],[.085,.056]];
  const vessel=(px,py,R,rot)=>{const sides=6,pp=[];for(let i=0;i<sides;i++){const t=rot+i/sides*2*Math.PI;pp.push([px+Math.cos(t)*R*(.92+rnd()*.12),py+Math.sin(t)*R*(.92+rnd()*.12)])}
@@ -50,15 +53,16 @@ function rootBuild(){
   V.forEach(([f,r])=>vessel(...TP(f,a),P(r),rnd()*3))});
  vessel(C0,C0,P(.055),.3);
  const tX=tex(cX);tX.__h=cH;
+ await CK.Y();
  // longitudinal plane through a xylem arm
  const LW=1024,LH=Math.round(LW*(RH-RH1)/RR),[cL,l]=cv(LW,LH),[cLh,lh]=cv(LW,LH),U=f=>f*LW;
  const band=(f0,f1,cw,chf,wallc,o)=>{const ch=LW*chf,pts=[];for(let y=-ch;y<LH+ch;y+=ch*.85)for(let u=f0+cw/2;u<f1;u+=cw)pts.push([U(u+(rnd()-.5)*cw*.35),y+(rnd()-.5)*ch*.5]);
   const k=U(cw)/ch,pol=voronoi(pts.map(p=>[p[0],p[1]*k]),U(cw)*1.8).map(pl=>pl.map(q=>[q[0],q[1]/k]));region(l,lh,C=>{C.beginPath();C.rect(U(f0),0,U(f1-f0),LH)},wallc,0,()=>cells(l,lh,pol,o))};
- band(0,.44,.03,.06,"#a08a4a",{wall:1.6,col:()=>hx("#e4d49a"),hi:.15});
- band(.44,.47,.03,.09,"#8a8258",{wall:2,col:()=>PER});
- band(.47,.5,.03,.07,"#1f3d1d",{wall:2,col:()=>PAS});
- band(.5,.955,.07,.13,"#3f6a2c",{wall:4,nuc:.2,col:()=>COR});
- band(.955,1,.045,.1,"#2f5d27",{wall:2.4,col:()=>EPI});
+ await CK.Y();band(0,.44,.03,.06,"#a08a4a",{wall:1.6,col:()=>hx("#e4d49a"),hi:.15});
+ await CK.Y();band(.44,.47,.03,.09,"#8a8258",{wall:2,col:()=>PER});
+ await CK.Y();band(.47,.5,.03,.07,"#1f3d1d",{wall:2,col:()=>PAS});
+ await CK.Y();band(.5,.955,.07,.13,"#3f6a2c",{wall:4,nuc:.2,col:()=>COR});
+ await CK.Y();band(.955,1,.045,.1,"#2f5d27",{wall:2.4,col:()=>EPI});
  l.fillStyle="#7a4a1f";for(let y=0;y<LH;y+=LW*.07)l.fillRect(U(.47),y,U(.03),5);
  const lv=(fc,fr,kind)=>{const X0=U(Math.max(0,fc-fr)),W=U(fc+fr)-X0,gr=l.createLinearGradient(X0,0,X0+W,0);gr.addColorStop(0,rgb(XYL,.6));gr.addColorStop(.3,rgb(mix(XYL,[255,240,190],.35)));gr.addColorStop(1,rgb(XYL,.6));l.fillStyle=gr;l.fillRect(X0,0,W,LH);
   const m=W*.18,lg=l.createLinearGradient(X0+m,0,X0+W-m,0);lg.addColorStop(0,"#241c0a");lg.addColorStop(.5,"#4a3c18");lg.addColorStop(1,"#241c0a");l.fillStyle=lg;l.fillRect(X0+m,0,W-2*m,LH);
@@ -68,32 +72,37 @@ function rootBuild(){
   else{l.fillStyle=rgb(mix(XYL,[255,240,190],.25));for(let y=6;y<LH;y+=W*.22)for(let xx=X0+m+W*.1;xx<X0+W-m-2;xx+=W*.16){l.beginPath();l.ellipse(xx,y,W*.045,W*.028,0,0,7);l.fill()}}};
  lv(0,.055,"pit");V.slice().reverse().forEach(([f,r],i)=>lv(f,r,i>4?"ring":i>3?"spiral":"pit"));
  const tL=tex(cL);tL.__h=cLh;
+ await CK.Y();
  // outer epiblema: columnar cells
  const [cE,e]=cv(1024,1024),[cEh,eh]=cv(1024,1024);e.fillStyle="#b4d98c";e.fillRect(0,0,1024,1024);eh.fillStyle="#141414";eh.fillRect(0,0,1024,1024);
  const EW=1024/20;for(let c=0;c<20;c++){let y=-rnd()*120;while(y<1024+120){const hh=70+rnd()*70,X0=c*EW;for(const yy of[y,y-1024,y+1024]){const gr=e.createLinearGradient(X0,0,X0+EW,0);gr.addColorStop(0,rgb(EPI,.72));gr.addColorStop(.45,rgb(mix(EPI,[230,245,200],.22)));gr.addColorStop(1,rgb(EPI,.7));e.fillStyle=gr;e.beginPath();e.roundRect(X0+2.5,yy+2.5,EW-5,hh-5,12);e.fill();
    for(let t=0;t<5;t++){const v=Math.round(70+150*Math.sqrt((t+1)/5)),d=2.5+t*2.2;eh.fillStyle=`rgb(${v},${v},${v})`;eh.beginPath();eh.roundRect(X0+d,yy+d,EW-2*d,hh-2*d,12);eh.fill()}}y+=hh}}
  const tE=new T.CanvasTexture(cE);tE.wrapS=tE.wrapT=T.RepeatWrapping;tE.colorSpace=T.SRGBColorSpace;tE.anisotropy=8;tE.__h=cEh;
  const mat=map=>CK.mat(map,map.__h);
+ await CK.Y();
+ await CK.prep(cH);await CK.prep(cLh);await CK.prep(cEh);
  // ---------- geometry ----------
  function mesh(pos,uv,idx,m){const G=new T.BufferGeometry();G.setAttribute("position",new T.Float32BufferAttribute(pos,3));G.setAttribute("uv",new T.Float32BufferAttribute(uv,2));G.setIndex(idx);G.computeVertexNormals();const o=new T.Mesh(G,m);g.add(o);return o}
  function disk(a0,a1,y){const o=new T.Mesh(CK.gDisk(a0,a1,y,RR,y>0),CK.mat(tX,tX.__h,{disp:y>0?.0026:0}));g.add(o);return o}
  function side(a0,a1,y0,y1){const o=new T.Mesh(CK.gSide(a0,a1,y0,y1,RR,.16,.25),CK.mat(tE,tE.__h,{disp:.0016}));g.add(o);return o}
  function plane(a){const o=new T.Mesh(CK.gPlane(a,RR,RH,RH1),CK.mat(tL,tL.__h,{disp:.0026}));g.add(o);return o}
  disk(RW,2*Math.PI,RH);disk(0,RW,RH1);disk(0,2*Math.PI,0);
- side(RW,2*Math.PI,RH1,RH);side(0,2*Math.PI,0,RH1);plane(0);plane(RW);
+ side(RW,2*Math.PI,RH1,RH);side(0,2*Math.PI,0,RH1);plane(0);await CK.Y();plane(RW);
+ await CK.Y();
  // raised vessel tubes on the top face (like the stem's columns)
- const vt=CK.vesselTex();vt.repeat.set(2,1);const ym=new T.MeshPhysicalMaterial({map:vt,roughness:.6,clearcoat:.1}),ymd=new T.MeshStandardMaterial({color:0x3d3214,roughness:.9});
+ const vt=CK.vesselTex();vt.repeat.set(2,1);const ym=new T.MeshStandardMaterial({map:vt,roughness:.6}),ymd=new T.MeshStandardMaterial({color:0x3d3214,roughness:.9});
  function tube(px,pz,r,h){const o=new T.Mesh(new T.CylinderGeometry(r,r,h,28,1,true),ym);o.material.side=T.DoubleSide;o.position.set(px,RH+h/2,pz);g.add(o);
   const cap=new T.Mesh(new T.RingGeometry(r*.62,r,28),ym);cap.rotation.x=-Math.PI/2;cap.position.set(px,RH+h,pz);g.add(cap);
   const hole=new T.Mesh(new T.CircleGeometry(r*.62,28),ymd);hole.rotation.x=-Math.PI/2;hole.position.set(px,RH+h*.6,pz);g.add(hole)}
  tube(0,0,RR*.055,.05);[180,270].forEach(d=>{const a=d*DEG;V.forEach(([f,r],i)=>tube(RR*f*Math.cos(a),RR*f*Math.sin(a),RR*r,.012+i*.006))});
- {const pe=new T.Mesh(CK.gPeel(312*DEG,350*DEG,RH-.1,RR),CK.mat(tE,tE.__h,{}));g.add(pe)}
+ {const pe=new T.Mesh(CK.gPeel(312*DEG,350*DEG,RH-.1,RR),CK.mat(tE,tE.__h,{ds:1}));g.add(pe)}
+ await CK.Y();
  // root hairs
- const hm=new T.MeshPhysicalMaterial({color:0xa6c94a,roughness:.45,clearcoat:.4});
+ const HG=[],hm=new T.MeshStandardMaterial({color:0xa6c94a,roughness:.45});
  const H=[];for(let i=0;i<40;i++){let a=rnd()*2*Math.PI,y=.03+rnd()*.55;if(y>RH1-.02&&a<RW+.1)y=.04+rnd()*(RH1-.1);H.push([a,y])}H.push([-25*DEG,.15]);
  H.forEach(([a,y])=>{const c=Math.cos(a),s=Math.sin(a),t=[-s,c],L=.09+rnd()*.07,bend=(rnd()-.5)*.06,dr=-.02-rnd()*.03;const pts=[];
   for(let k=0;k<=6;k++){const u=k/6,r=RR*.985+L*u;pts.push(new T.Vector3(r*c+t[0]*bend*Math.sin(u*3)*u,y+dr*u*u,r*s+t[1]*bend*Math.sin(u*3)*u))}
-  g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.0036,8,false),hm))});
+  HG.push(new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,.0036,6,false))});g.add(new T.Mesh(CK.merge(HG),hm));
  g.updateMatrixWorld(true);const box=new T.Box3().setFromObject(g),meshes=[];g.traverse(o=>o.isMesh&&meshes.push(o));
  const core=new T.Box3(new T.Vector3(-RR,0,-RR),new T.Vector3(RR,RH+.05,RR));
- return{o:g,box,ctr:core.getCenter(new T.Vector3()),rad:core.getSize(new T.Vector3()).length()/2*1.05,meshes}}
+ return{o:g,box,ctr:core.getCenter(new T.Vector3()),rad:core.getSize(new T.Vector3()).length()/2*1.05,meshes,ray:CK.proxy(RR,RH,RH1,RW)}}

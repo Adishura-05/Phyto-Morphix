@@ -25,7 +25,7 @@
         <button class="tb" id="br" title="Auto-rotate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg><span class="tx">Rotate</span></button>
         <button class="tb" id="bz" title="Reset view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg><span class="tx">Reset</span></button>
       </div></div>
-    <div class="stage" id="stage"><canvas id="cv"></canvas><svg id="lines"></svg><div id="mks"></div><div class="fchip" id="fchip"></div><div class="ldr" id="ldr"><canvas id="lcv" width="320" height="320"></canvas><div class="lt" id="lt">Preparing</div></div><div class="hint">Drag to rotate · Pinch or scroll to zoom · Tap a bubble · Hold to focus</div></div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas><svg id="lines"></svg><div id="mks"></div><div class="fchip" id="fchip"></div><div class="ldr" id="ldr"><div class="blob" id="blob" aria-hidden="true"></div><div class="lt" id="lt">Preparing</div><div class="la">Animation by JuanMakes</div></div><div class="hint">Drag to rotate · Pinch or scroll to zoom · Tap a bubble · Hold to focus</div></div>
   </section>
   <div class="col">
   <section class="card det" id="det" aria-live="polite"><div class="dh"><span class="dn" id="dn">1</span><div class="dtt"><h3 id="dt"></h3><p id="dr"></p></div><button class="dx" id="dx" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="db" id="db"></div></section>
@@ -50,7 +50,10 @@
         <li>© <a href="https://sketchfab.com/3d-models/dicot-leaf-39a6f02f8c12405ab3ca92772c784d1f" target="_blank" rel="noopener">"Dicot-leaf"</a> by swhylina1 <em>CC BY 4.0</em></li>
         <li>© <a href="https://sketchfab.com/3d-models/monocot-leaf-4d9b872f9e6a4ef2ac7972e24cffcc92" target="_blank" rel="noopener">"Monocot-leaf"</a> by swhylina1 <em>CC BY 4.0</em></li>
         <li>© <a href="https://sketchfab.com/3d-models/root-structure-c294d45510664ae790fba5767d03d9d2" target="_blank" rel="noopener">"Root Structure"</a> by arloopa <em>CC BY 4.0</em></li>
-        <li>© <a href="https://sketchfab.com/3d-models/loader-2906a64007ac4b24a2bf2cad014fd276" target="_blank" rel="noopener">"Loader"</a> by tamminen <em>CC BY 4.0</em></li>
+      </ul>
+      <p class="cl">Animation</p>
+      <ul class="cm">
+        <li>© <a href="https://lottiefiles.com/JuanMakes" target="_blank" rel="noopener">"Loading Bloob"</a> by JuanMakes <em>LottieFiles, 2019</em></li>
       </ul>
       <p class="cl">Reference only</p>
       <ul class="cm">
@@ -62,7 +65,9 @@
   </div>
 </div>
 <script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/lottie_light.min.js"></script>
 <script src="js/data/models.js"></script>
+<script src="js/data/loader.js"></script>
 <script src="js/models/cellkit.js"></script>
 <script src="js/models/dicot-root.js"></script>
 <script src="js/models/monocot-stem.js"></script>

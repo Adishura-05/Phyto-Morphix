@@ -58,20 +58,24 @@ tip:{title:"Dicot Root Tip",sub:"Longitudinal root tip",view:{yaw:.45,pitch:.25,
 const CMP4=[["Leaf type","Dorsiventral","Isobilateral"],["Mesophyll","Palisade and spongy","Undifferentiated"],["Stomata","Mostly on lower surface","About equal on both surfaces"],["Guard cells","Kidney- or bean-shaped","Dumbbell-shaped (grasses)"],["Bulliform cells","Absent","Present in upper epidermis"],["Venation","Reticulate","Parallel"],["Vascular bundles in section","Vary in size","Similar size, in a row (larger at midrib)"],["Bundle sheath","Present, less prominent","Prominent; Kranz in C4 grasses"],["Sclerenchyma","Mainly around the midrib","Patches above and below veins"],["Example","Sunflower, mango","Maize, grass"]];
 const CMP3=[["Xylem groups","2 to 4 (diarch to tetrarch)","Many; polyarch (often more than 6)"],["Pith","Small or absent","Large, well developed"],["Cambium","Forms later from conjunctive tissue and pericycle","Never formed"],["Secondary growth","Present","Absent"],["Xylem","Exarch","Exarch"],["Metaxylem vessels","Angular or polygonal","Large, rounded or oval"],["Conjunctive tissue","Parenchyma","Often sclerenchyma"],["Pericycle gives rise to","Lateral roots, part of cambium, cork cambium","Lateral roots only"],["Endodermis","Casparian strips; passage cells","Casparian strips; older cells with thick U-shaped walls; passage cells"],["Example","Gram, bean","Maize"]];
 const CMP2=[["Vascular bundles","In a ring (eustele)","Scattered (atactostele)"],["Bundle type","Conjoint, collateral, open","Conjoint, collateral, closed"],["Cambium","Present","Absent"],["Secondary growth","Present","Usually absent"],["Bundle size","Roughly equal","Small near periphery, larger in centre"],["Bundle sheath","Absent; sclerenchyma cap on phloem side","Sclerenchyma sheath around each bundle"],["Hypodermis","Collenchyma","Sclerenchyma"],["Ground tissue","Cortex, endodermis, pericycle, pith, medullary rays","Undifferentiated parenchyma"],["Pith","Large","Not distinct"],["Phloem parenchyma","Present","Absent"],["Xylem","Endarch; vessels in radial rows","Endarch; Y- or V-shaped with two metaxylem vessels"],["Water-containing cavity","Absent","Present"],["Example","Sunflower","Maize"]];
-const CMP=[["Vascular bundles","Conjoint, collateral, open; in a ring","Radial; xylem and phloem on separate radii"],["Xylem","Endarch","Exarch"],["Number of bundles","Many, in a ring (count varies)","Usually 2 to 4 (diarch to tetrarch)"],["Cambium","Present between xylem and phloem","Absent at first; forms later from conjunctive tissue and pericycle"],["Outer layer","Epidermis with cuticle","Epiblema without cuticle"],["Hairs","Multicellular trichomes","Unicellular root hairs"],["Medullary rays","Present between bundles","Absent"],["Stomata","Present","Absent"],["Hypodermis","Collenchyma","Absent"],["Endodermis","Starch sheath; Casparian strips not prominent","Distinct, with Casparian strips and passage cells"],["Pericycle","Sclerenchyma patches over bundles, parenchyma between","Parenchyma; forms lateral roots"],["Pith","Large","Small or absent"]];
 
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));let busy=false,lastAct=0,intro=0,cls="d",part="stem",mode="stem",sel=-1,tab="tis",labels=false,spin=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let busy=false,intro=0,cls="d",part="stem",mode="stem",sel=-1,tab="tis",labels=false,spin=false;
 const $=s=>document.querySelector(s),stage=$("#stage"),cv=$("#cv"),mkWrap=$("#mks");
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputColorSpace=THREE.SRGBColorSpace;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});const SMALL=Math.min(screen.width,screen.height)<820;R.setPixelRatio(Math.min(devicePixelRatio,SMALL?1.6:2));R.outputColorSpace=THREE.SRGBColorSpace;
 const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xffffff,0x3a3f45,1.45));
 const L1=new THREE.DirectionalLight(0xffffff,1.7);L1.position.set(1,2,3);S.add(L1);const L2=new THREE.DirectionalLight(0xdfe8ff,.5);L2.position.set(-2,1,-2);S.add(L2);
 const C=new THREE.PerspectiveCamera(30,1,.001,100);
 const O=new OrbitControls(C,cv);O.enableDamping=true;O.dampingFactor=.08;O.enablePan=false;O.autoRotateSpeed=1.2;
 const M={};let cur=null,fit=null,anim=null;const rc=new THREE.Raycaster();
 function b64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
-function load(k){return new Promise((res,rej)=>{if(M[k])return res(M[k]);if(k==="root"){M.root=rootBuild();return res(M.root)}if(k==="mono"){M.mono=monoBuild();return res(M.mono)}if(k==="mroot"){M.mroot=mrootBuild();return res(M.mroot)}const l=new GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);
+const PEND={};
+async function warm(m){if(m.warm)return;try{await R.compileAsync(m.o,C,S)}catch(e){}const seen=new Set();for(const o of m.meshes)for(const p of["map","normalMap","displacementMap"]){const t=o.material&&o.material[p];if(t&&!seen.has(t)){seen.add(t);R.initTexture(t);await CK.Y()}}m.warm=1}
+function parseGLB(k){return new Promise((res,rej)=>{const l=new GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);
  l.parse(b64(GLB[k]),"",g=>{const o=g.scene;o.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(o);const meshes=[];o.traverse(x=>{if(x.isMesh)meshes.push(x)});
- M[k]={o,box,ctr:box.getCenter(new THREE.Vector3()),rad:box.getSize(new THREE.Vector3()).length()/2,meshes};res(M[k])},rej)})}
+ res({o,box,ctr:box.getCenter(new THREE.Vector3()),rad:box.getSize(new THREE.Vector3()).length()/2,meshes})},rej)})}
+function load(k){if(M[k])return Promise.resolve(M[k]);if(PEND[k])return PEND[k];
+ const B={root:rootBuild,mono:monoBuild,mroot:mrootBuild}[k];
+ return PEND[k]=(B?B():parseGLB(k)).then(async m=>{await warm(m);M[k]=m;delete PEND[k];return m},e=>{delete PEND[k];throw e})}
 function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
 function viewFor(m,v){const f=C.fov*Math.PI/360,fh=Math.atan(Math.tan(f)*C.aspect);const d=m.rad*1.08/Math.sin(Math.min(f,fh))*(C.aspect<1.3?Math.max(v.k,.95):v.k);
  return{t:m.ctr.clone(),p:new THREE.Vector3(m.ctr.x+Math.sin(v.yaw)*Math.cos(v.pitch)*d,m.ctr.y+Math.sin(v.pitch)*d,m.ctr.z+Math.cos(v.yaw)*Math.cos(v.pitch)*d),d}}
@@ -91,7 +95,7 @@ function place(){const m=M[mode];if(!m)return;const w=stage.clientWidth,h=stage.
  v3.copy(m.ctr).project(C);const cx=(v3.x*.5+.5)*w;const dC=C.position.distanceTo(m.ctr);const rpx=m.rad/(dC*Math.tan(C.fov*Math.PI/360))*h/2;
  const pts=ps.map((p,i)=>{v3.set(...p.p);const dist=v3.distanceTo(C.position);v3.project(C);const x=(v3.x*.5+.5)*w,y=(-v3.y*.5+.5)*h;
   const e=mkWrap.children[i*2];if(!e)return null;e.style.transform=`translate(${x}px,${y}px)`;
-  if(fc%6===i%6){const a=new THREE.Vector3(...p.p);rc.set(C.position,a.clone().sub(C.position).normalize());rc.far=dist;const hit=rc.intersectObjects(m.meshes,false)[0];const hd=!!hit&&hit.distance<dist-m.rad*.03;e.classList.toggle("hid",hd);mkWrap.children[i*2+1].classList.toggle("hid",hd)}
+  if(fc%6===i%6){const a=new THREE.Vector3(...p.p);rc.set(C.position,a.clone().sub(C.position).normalize());rc.far=dist;const hit=rc.intersectObjects(m.ray||m.meshes,false)[0];const hd=!!hit&&hit.distance<dist-m.rad*.03;e.classList.toggle("hid",hd);mkWrap.children[i*2+1].classList.toggle("hid",hd)}
   return{i,x,y,side:x<cx?0:1}}).filter(Boolean);
 
  if(!stage.classList.contains("labels")&&focusI<0)return;
@@ -117,7 +121,7 @@ async function setMode(k){setFocus(-1);mode=k;sel=-1;$("#det").classList.remove(
  busy=true;const t0=performance.now(),need=!M[k];cv.classList.add("out");stage.classList.add("loading");if(need)showL(D[k].title);
  try{await sleep(need?140:130);const m=await load(k);if(mode!==k)return;if(need)await sleep(Math.max(0,750-(performance.now()-t0)));
   if(cur)S.remove(cur.o);cur=m;S.add(m.o);size();reset(true);markers();intro=performance.now();hideL();cv.classList.remove("out")}
- catch(e){$("#lt").textContent="Could not load model"}finally{busy=false;lastAct=performance.now()}}
+ catch(e){$("#lt").textContent="Could not load model"}finally{busy=false;setTimeout(prefetch,600)}}
 const MODES={d:{stem:"stem",leaf:"dleaf",root:"root",tip:"tip"},m:{stem:"mono",leaf:"mleaf",root:"mroot",tip:"mroot"}};
 function go(){if(cls==="m"&&part==="tip")part="root";setMode(MODES[cls][part])}
 $("#gsw").onclick=()=>{cls=cls==="d"?"m":"d";go()};document.querySelectorAll("#pv button").forEach(b=>b.onclick=()=>{if(b.dataset.p!==part){part=b.dataset.p;go()}});$("#gsw").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();$("#gsw").click()}};
@@ -130,21 +134,18 @@ $("#bz").onclick=()=>{setFocus(-1);sel=-1;showPop();renderInfo();[...mkWrap.chil
 O.addEventListener("start",()=>anim=null);let pd=null;cv.addEventListener("pointerdown",e=>pd=[e.clientX,e.clientY]);cv.addEventListener("pointerup",e=>{if(pd&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<5&&focusI>=0)setFocus(-1);if(pd&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<5&&sel>=0){sel=-1;showPop();renderInfo();[...mkWrap.children].forEach(x=>x.classList.remove("on"))}});
 new ResizeObserver(size).observe(stage);stage.addEventListener("contextmenu",e=>e.preventDefault());
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-let LR=null;
-function showL(name){$("#lt").innerHTML=`Preparing <b>${name}</b>`;$("#ldr").classList.add("on");stage.classList.add("loading");if(!LR)initL();if(LR)LR.on=true}
-function hideL(){$("#ldr").classList.remove("on");stage.classList.remove("loading");if(LR)setTimeout(()=>{if(!$("#ldr").classList.contains("on"))LR.on=false},300)}
-function initL(){try{const r=new THREE.WebGLRenderer({canvas:$("#lcv"),alpha:true,antialias:true});r.setPixelRatio(1);r.setSize(320,320,false);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;
- const s=new THREE.Scene();s.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;const c=new THREE.PerspectiveCamera(35,1,.01,100);LR={r,s,c,on:false,mx:null,last:performance.now()};
- const l=new GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);l.parse(b64(GLB.loader),"",g=>{const o=g.scene;
-  const bead=new THREE.MeshPhysicalMaterial({color:0x1f3a22,roughness:.14,metalness:.05,clearcoat:1,clearcoatRoughness:.06,sheen:1,sheenColor:new THREE.Color(0x8fbf6a),sheenRoughness:.35});
-  o.traverse(x=>{if(x.isMesh)x.material=x.material.name==="line"?new THREE.MeshBasicMaterial({color:0x8fbf6a}):bead});s.add(o);
-  const mx=new THREE.AnimationMixer(o);mx.clipAction(g.animations[0]).play();mx.setTime(0);o.updateMatrixWorld(true);
-  const bx=new THREE.Box3().setFromObject(o),sz=bx.getSize(new THREE.Vector3()),ct=bx.getCenter(new THREE.Vector3()),Dd=Math.max(sz.x,sz.z)*1.55;c.position.set(ct.x,ct.y+Dd*.55,ct.z+Dd*.9);c.lookAt(ct);LR.mx=mx})}catch(e){}}
+let BL=null,blT=0;
+function showL(name){$("#lt").innerHTML=`Preparing <b>${name}</b>`;$("#ldr").classList.add("on");stage.classList.add("loading");clearTimeout(blT);
+ try{if(!BL&&window.lottie){BL=lottie.loadAnimation({container:$("#blob"),renderer:"svg",loop:true,autoplay:false,animationData:LOADER_ANIM,rendererSettings:{progressiveLoad:false,hideOnTransparent:true}});BL.setSubframe(true)}if(BL)BL.play()}catch(e){}}
+function hideL(){$("#ldr").classList.remove("on");stage.classList.remove("loading");clearTimeout(blT);blT=setTimeout(()=>{if(BL&&!$("#ldr").classList.contains("on"))BL.pause()},350)}
 // warm the cache while the user is idle so later switches are instant
-const PRE=["dleaf","root","mono","mleaf","mroot","tip"];["pointerdown","wheel","keydown"].forEach(ev=>addEventListener(ev,()=>lastAct=performance.now(),{passive:true}));
-setInterval(()=>{if(busy||document.hidden||performance.now()-lastAct<2500)return;const k=PRE.find(x=>!M[x]);if(k){busy=true;load(k).catch(()=>{}).finally(()=>{busy=false})}},1500);
-function loop(now){if(LR&&LR.on&&LR.mx){LR.mx.update(Math.min(.05,(now-LR.last)/1000));LR.r.render(LR.s,LR.c)}if(LR)LR.last=now;
+let touchT=0;["pointerdown","pointermove","wheel","keydown"].forEach(ev=>addEventListener(ev,e=>{if(ev!=="pointermove"||e.buttons)touchT=performance.now()},{passive:true,capture:true}));CK.holdIf(()=>performance.now()-touchT<700);
+// warm the cache in the background so later switches are instant (builders yield, so the UI stays smooth)
+const PRE=["dleaf","mono","root","mleaf","mroot","tip"];let preOn=false;
+async function prefetch(){if(preOn)return;preOn=true;for(const k of PRE){if(M[k])continue;while(busy||document.hidden)await sleep(400);try{await load(k)}catch(e){}await sleep(120)}}
+
+function loop(now){
  if(intro&&cur){const t=(now-intro)/650,sc=t>=1?1:1-.1*Math.exp(-5*t)*Math.cos(11*t);if(cur.o.userData.s0===undefined)cur.o.userData.s0=cur.o.scale.x;cur.o.scale.setScalar(cur.o.userData.s0*sc);if(t>=1)intro=0}
 requestAnimationFrame(loop);if(anim){const t=Math.min(1,(now-anim.t0)/anim.ms),e=ease(t);O.target.lerpVectors(anim.ft,anim.t,e);C.position.lerpVectors(anim.fp,anim.p,e);if(t>=1)anim=null}
- O.update();R.render(S,C);place()}
+ if(stage.classList.contains("loading")&&cv.classList.contains("out"))return;O.update();R.render(S,C);place()}
 size();setMode("stem");requestAnimationFrame(loop);
