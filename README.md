@@ -34,7 +34,7 @@ Phyto Morphix is an interactive plant anatomy explorer for biology classrooms. E
 
 It runs in any modern browser on phones, tablets, laptops and classroom smart panels, or offline from a single HTML file.
 
-Phyto Morphix merges [Cambitronix Mark I](https://github.com/Dray-Ashcroft/Cambitronix-Mark-I) (monocot stem and root) and [Cambitronix Mark II](https://github.com/Dray-Ashcroft/Cambitronix-Mark-II) (dicot stem and root) into one app, rebuilt in 3D and extended to leaves.
+Phyto Morphix succeeds Cambitronix Mark I (monocot stem and root) and Cambitronix Mark II (dicot stem and root) which are now merged and rebuilt in three JS. 
 
 ## Screenshots
 
