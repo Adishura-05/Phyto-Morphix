@@ -6,7 +6,7 @@
 
 <p align="center"><i>Architecture of the plant body</i></p>
 
-<p align="center"><b><a href="https://phyto-morphix.stark-kodex.workers.dev">Launch the Simulator</a></b></p>
+<p align="center"><b><a href="https://phyto-morphix.stark-kodex.workers.dev">Launch Phyto Morphix</a></b></p>
 
 <p align="center">
   <a href="#about">About</a> ·
